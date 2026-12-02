@@ -1,0 +1,63 @@
+{
+  "name": "n8n-nodes-reseeko",
+  "version": "0.1.0",
+  "description": "n8n community node for Reseeko: request verification of payments, refunds and sent emails, read the verdict gate, and trigger on verification outcomes.",
+  "keywords": [
+    "n8n-community-node-package",
+    "reseeko",
+    "verification",
+    "stripe",
+    "webhook",
+    "idempotency"
+  ],
+  "license": "MIT",
+  "homepage": "https://reseeko.com/docs#n8n",
+  "author": {
+    "name": "Reseeko",
+    "email": "support@reseeko.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reseeko/n8n-nodes-reseeko.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "pretest": "npm run build",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "gate": "npm run lint && npm run build && npm test && scan-community-package ."
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/ReseekoApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Reseeko/Reseeko.node.js",
+      "dist/nodes/Reseeko/ReseekoTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "0.58.8",
+    "@n8n/scan-community-package": "^0.45.0",
+    "eslint": "9.39.4",
+    "prettier": "3.8.3",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
