@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-reseeko",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n community node for Reseeko: request verification of payments, refunds and sent emails, read the verdict gate, and trigger on verification outcomes.",
   "keywords": [
     "n8n-community-node-package",

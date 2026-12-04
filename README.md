@@ -63,6 +63,29 @@ npm test         # node --test on the built output
 
 Zero runtime dependencies: only `n8n-workflow` as a peer dependency and Node's `crypto`. All data flows through node parameters and credentials; the package reads no environment variables and no files.
 
+## Verify a verdict record without Reseeko
+
+Every resolved verification can be published as a **verdict record**: a small JSON document signed with Ed25519. You do not have to trust Reseeko, or this package, to check one. The record page at `https://reseeko.com/v/<record-id>` returns the signed envelope as JSON when asked for it, and `examples/verify-record.cjs` is the same offline checker that page serves.
+
+```bash
+mkdir check && cp examples/verify-record.cjs check/ && cd check
+curl -sS -H 'Accept: application/json' -o record.json https://reseeko.com/v/<record-id>
+curl -sS -o keys.json https://reseeko.com/v/keys.json
+npm i canonicalize@2.1.0 tweetnacl@1.0.3
+node verify-record.cjs record.json keys.json
+# signature=valid window=inside key=active   → exit 0
+```
+
+The checker is copied into a scratch directory so the two helper libraries are installed there, not into this package. `record.json` carries the record and its detached signature; `canonical_url` inside it serves the exact signed bytes (RFC 8785) if you want to hash them yourself.
+
+The checker prints three facts and exits non-zero if any fails: the signature verifies against the key named in the record, the signed `observed_at` falls inside that key's validity window, and the key has not been revoked. Key states (active, retired, revoked) come from the keys document, which may be cached for up to five minutes. A record attests a verdict at an observed time, not an amount.
+
+## Security
+
+- Vulnerability reports: see [SECURITY.md](SECURITY.md). Reports are acknowledged within two business days.
+- What Reseeko holds, how provider access and keys are protected, and what is **not** claimed (no SOC 2 or ISO 27001 audit at this stage): <https://reseeko.com/security>.
+- Releases are published from GitHub Actions with an npm provenance attestation; `npm view n8n-nodes-reseeko dist.attestations` shows it.
+
 ## License
 
 MIT
