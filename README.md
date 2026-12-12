@@ -58,9 +58,11 @@ Community nodes: in n8n go to Settings → Community Nodes → Install and enter
 
 ```bash
 npm install
-npm run lint     # n8n-node lint (strict, n8n Cloud rules)
-npm run build    # n8n-node build → dist/
+npm run lint     # ESLint with n8n's node and credential rules (eslint-plugin-n8n-nodes-base)
+npm run build    # tsc, then the icons are copied → dist/
 npm test         # node --test on the built output
+npm run scan     # @n8n/scan-community-package: the check n8n runs on every published version
+npm run gate     # all four, in that order; CI runs the same
 ```
 
 Zero runtime dependencies: only `n8n-workflow` as a peer dependency and Node's `crypto`. All data flows through node parameters and credentials; the package reads no environment variables and no files.
@@ -86,7 +88,7 @@ The checker prints three facts and exits non-zero if any fails: the signature ve
 
 - Vulnerability reports: see [SECURITY.md](SECURITY.md). Reports are acknowledged within two business days.
 - What Reseeko holds, how provider access and keys are protected, and what is **not** claimed (no SOC 2 or ISO 27001 audit at this stage): <https://reseeko.com/security>.
-- Releases are published from GitHub Actions with an npm provenance attestation; `npm view n8n-nodes-reseeko dist.attestations` shows it.
+- Releases are published from GitHub Actions with an npm provenance attestation; `npm view n8n-nodes-reseeko dist.attestations` shows it. A release is a pushed version tag; the workflow runs the gate first, and `npm publish` refuses to run anywhere else.
 
 ## License
 
