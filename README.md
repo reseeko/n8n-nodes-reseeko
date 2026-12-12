@@ -4,7 +4,7 @@ Community nodes for [n8n](https://n8n.io) that put a [Reseeko](https://reseeko.c
 
 Reseeko is a second, independent look at what an automation says it did. A step that reports "refund sent" is only treated as done when the Reseeko gate says `verified`. Everything else (pending, contradicted, unverifiable) means **not done**.
 
-See it work: a two-minute film recorded on a clean n8n instance on 5 December 2026 (install, credential, request, wait for the verdict, branch on `gate.state`, the node as a tool for an AI agent, the Trigger), with captions and a transcript: https://reseeko.com/videos#n8n.
+See it work: a two-minute film recorded on a clean n8n instance (n8n 2.49.8, this package at 0.2.0) on 12 December 2026 (install, credential, request, wait for the verdict, branch on `gate.state`, the node as a tool for an AI agent, the Trigger), with captions and a transcript: https://reseeko.com/videos#n8n.
 
 ## Nodes
 
