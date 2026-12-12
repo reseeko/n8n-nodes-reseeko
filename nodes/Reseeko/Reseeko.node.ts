@@ -182,7 +182,7 @@ export class Reseeko implements INodeType {
 				name: 'providerObjectId',
 				type: 'string',
 				default: '',
-				placeholder: 'pi_… / ch_… / re_…',
+				placeholder: 'pi_… / ch_… / py_… / re_… / pyr_…',
 				displayOptions: {
 					show: { resource: ['verification'], operation: ['request'], actionType: ['payment', 'refund'] },
 				},
@@ -220,7 +220,7 @@ export class Reseeko implements INodeType {
 						name: 'charge',
 						type: 'string',
 						default: '',
-						placeholder: 'ch_…',
+						placeholder: 'ch_… / py_…',
 						description: 'Refunds only: the Stripe charge the refund belongs to',
 					},
 					{
@@ -229,13 +229,6 @@ export class Reseeko implements INodeType {
 						type: 'dateTime',
 						default: '',
 						description: 'When the previous step says it acted. Display metadata only; the deadline starts at receipt.',
-					},
-					{
-						displayName: 'Customer Reference',
-						name: 'customerRef',
-						type: 'string',
-						default: '',
-						description: 'Payments only: constrains candidates to this customer reference',
 					},
 					{
 						displayName: 'Idempotency Key',
@@ -267,6 +260,15 @@ export class Reseeko implements INodeType {
 						default: '',
 						placeholder: 'pi_…',
 						description: 'Refunds only: the PaymentIntent the refund belongs to',
+					},
+					{
+						displayName: 'Stripe Customer ID',
+						name: 'customerRef',
+						type: 'string',
+						default: '',
+						placeholder: 'cus_…',
+						description:
+							'Payments only: the Stripe customer (cus_…) the payment must belong to. With a Stripe Object ID it is checked only when that object has a customer, and a value that is not a cus_ ID is ignored. Without a Stripe Object ID, a value that is not a cus_ ID ends the claim in verification_error (customer_ref_not_stripe_id). Ignored for refunds.',
 					},
 				],
 			},
