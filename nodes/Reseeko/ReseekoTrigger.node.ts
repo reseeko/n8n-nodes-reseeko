@@ -61,8 +61,8 @@ export class ReseekoTrigger implements INodeType {
 					{ name: 'Problems Only (Contradicted)', value: 'problems_only' },
 				],
 				default: 'all',
-				description:
-					'Problems only delivers contradicted outcomes; a later correction to verified is not included',
+				required: true,
+				description: 'Problems only delivers contradicted outcomes; a later correction to verified is not included',
 			},
 			{
 				displayName:

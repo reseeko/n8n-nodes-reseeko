@@ -130,6 +130,7 @@ export class Reseeko implements INodeType {
 					{ name: 'Refund Sent', value: 'refund' },
 				],
 				default: 'payment',
+				required: true,
 				description: 'Choose what the previous step says it did',
 			},
 			{
@@ -141,16 +142,6 @@ export class Reseeko implements INodeType {
 				placeholder: 'Refund $140 to Maya K.',
 				displayOptions: { show: { resource: ['verification'], operation: ['request'] } },
 				description: 'Describe the action the way you would tell a colleague (1–200 characters)',
-			},
-			{
-				displayName: 'Connection Name or ID',
-				name: 'connectionId',
-				type: 'options',
-				typeOptions: { loadOptionsMethod: 'getConnections' },
-				default: '',
-				displayOptions: { show: { resource: ['verification'], operation: ['request'] } },
-				description:
-					'Which connected account checks it. Leave empty if you only have one. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 			},
 			{
 				displayName: 'Amount (Minor Units)',
@@ -176,17 +167,6 @@ export class Reseeko implements INodeType {
 					show: { resource: ['verification'], operation: ['request'], actionType: ['payment', 'refund'] },
 				},
 				description: 'Three-letter ISO 4217 code from your previous step',
-			},
-			{
-				displayName: 'Stripe Object ID',
-				name: 'providerObjectId',
-				type: 'string',
-				default: '',
-				placeholder: 'pi_… / ch_… / py_… / re_… / pyr_…',
-				displayOptions: {
-					show: { resource: ['verification'], operation: ['request'], actionType: ['payment', 'refund'] },
-				},
-				description: 'Map the ID from your Stripe step output for the most accurate match',
 			},
 			{
 				displayName: 'To Address',
@@ -231,6 +211,15 @@ export class Reseeko implements INodeType {
 						description: 'When the previous step says it acted. Display metadata only; the deadline starts at receipt.',
 					},
 					{
+						displayName: 'Connection Name or ID',
+						name: 'connectionId',
+						type: 'options',
+						typeOptions: { loadOptionsMethod: 'getConnections' },
+						default: '',
+						description:
+							'Which connected account checks it; only needed when the workspace has more than one. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+					{
 						displayName: 'Idempotency Key',
 						name: 'idempotencyKey',
 						type: 'string',
@@ -270,6 +259,15 @@ export class Reseeko implements INodeType {
 						description:
 							'Payments only: the Stripe customer (cus_…) the payment must belong to. With a Stripe Object ID it is checked only when that object has a customer, and a value that is not a cus_ ID is ignored. Without a Stripe Object ID, a value that is not a cus_ ID ends the claim in verification_error (customer_ref_not_stripe_id). Ignored for refunds.',
 					},
+					{
+						displayName: 'Stripe Object ID',
+						name: 'providerObjectId',
+						type: 'string',
+						default: '',
+						placeholder: 'pi_… / ch_… / py_… / re_… / pyr_…',
+						displayOptions: { show: { '/actionType': ['payment', 'refund'] } },
+						description: 'Payments and refunds: map the ID from your Stripe step output for the most accurate match',
+					},
 				],
 			},
 			{
@@ -282,6 +280,7 @@ export class Reseeko implements INodeType {
 				type: 'number',
 				typeOptions: { minValue: MIN_WAIT_SECONDS, maxValue: MAX_WAIT_SECONDS },
 				default: DEFAULT_WAIT_SECONDS,
+				required: true,
 				displayOptions: { show: { resource: ['verification'], operation: ['wait'] } },
 				description:
 					'How long to keep polling. Reseeko is read at least five seconds apart; when the budget ends with the gate still pending, the item is returned unchanged with gate.state "pending" so you can branch on it.',
@@ -296,6 +295,7 @@ export class Reseeko implements INodeType {
 					{ name: 'Verification ID', value: 'verificationId' },
 				],
 				default: 'titleContains',
+				required: true,
 			},
 			{
 				displayName: 'Title Contains',
@@ -311,21 +311,30 @@ export class Reseeko implements INodeType {
 				displayOptions: { show: { resource: ['verification'], operation: ['search'], searchBy: ['verificationId'] } },
 			},
 			{
-				displayName: 'Status',
-				name: 'status',
-				type: 'options',
+				displayName: 'Filters',
+				name: 'filters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
 				displayOptions: { show: { resource: ['verification'], operation: ['search'] } },
 				options: [
-					{ name: 'Accepted (Over Limit)', value: 'accepted_over_limit' },
-					{ name: 'Accepted (Paused)', value: 'accepted_paused' },
-					{ name: 'Any', value: '' },
-					{ name: 'Contradicted', value: 'contradicted' },
-					{ name: 'Inconclusive', value: 'inconclusive' },
-					{ name: 'Pending', value: 'pending' },
-					{ name: 'Verification Error', value: 'verification_error' },
-					{ name: 'Verified', value: 'verified' },
+					{
+						displayName: 'Status',
+						name: 'status',
+						type: 'options',
+						options: [
+							{ name: 'Accepted (Over Limit)', value: 'accepted_over_limit' },
+							{ name: 'Accepted (Paused)', value: 'accepted_paused' },
+							{ name: 'Contradicted', value: 'contradicted' },
+							{ name: 'Inconclusive', value: 'inconclusive' },
+							{ name: 'Pending', value: 'pending' },
+							{ name: 'Verification Error', value: 'verification_error' },
+							{ name: 'Verified', value: 'verified' },
+						],
+						default: 'verified',
+						description: 'Only verifications whose current status is this one',
+					},
 				],
-				default: '',
 			},
 			{ ...RETURN_ALL, displayOptions: { show: { resource: ['verification'], operation: ['search'] } } },
 			{
@@ -351,17 +360,22 @@ export class Reseeko implements INodeType {
 				default: 'getAll',
 			},
 			{
-				displayName: 'Outcomes',
-				name: 'filterStatus',
-				type: 'options',
+				displayName: 'Filters',
+				name: 'filters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
 				displayOptions: { show: { resource: ['event'], operation: ['getAll'] } },
 				options: [
-					{ name: 'All Outcomes', value: 'all' },
-					{ name: 'Problems Only (Contradicted)', value: 'problems_only' },
+					{
+						displayName: 'Problems Only',
+						name: 'problemsOnly',
+						type: 'boolean',
+						default: true,
+						description:
+							'Whether to return only contradicted outcomes. A later correction to verified is not included.',
+					},
 				],
-				default: 'all',
-				description:
-					'Problems only returns contradicted outcomes; a later correction to verified is not included',
 			},
 			{ ...RETURN_ALL, displayOptions: { show: { resource: ['event'], operation: ['getAll'] } } },
 			{ ...LIMIT, displayOptions: { show: { resource: ['event'], operation: ['getAll'], returnAll: [false] } } },
@@ -438,7 +452,8 @@ export class Reseeko implements INodeType {
 			try {
 				await run(i);
 			} catch (error) {
-				const message = error instanceof NodeApiError || error instanceof NodeOperationError ? error.message : String(error);
+				const message =
+					error instanceof NodeApiError || error instanceof NodeOperationError ? error.message : String(error);
 				returnData.push({ json: { error: message }, pairedItem: { item: i } });
 			}
 		}
@@ -482,7 +497,7 @@ async function requestVerification(this: IExecuteFunctions, i: number): Promise<
 			: present({
 					amount_minor: this.getNodeParameter('amountMinor', i),
 					currency: String(this.getNodeParameter('currency', i) ?? '').toUpperCase(),
-					provider_object_id: this.getNodeParameter('providerObjectId', i, ''),
+					provider_object_id: extra.providerObjectId,
 					customer_ref: actionType === 'payment' ? extra.customerRef : undefined,
 					charge: actionType === 'refund' ? extra.charge : undefined,
 					payment_intent: actionType === 'refund' ? extra.paymentIntent : undefined,
@@ -491,7 +506,7 @@ async function requestVerification(this: IExecuteFunctions, i: number): Promise<
 		...present({
 			action_type: actionType,
 			title: this.getNodeParameter('title', i),
-			connection_id: this.getNodeParameter('connectionId', i, ''),
+			connection_id: extra.connectionId,
 			idempotency_key: extra.idempotencyKey,
 			idempotency_reference: extra.idempotencyReference,
 			claimed_at: extra.claimedAt,
@@ -524,7 +539,12 @@ async function waitOperation(this: IExecuteFunctions, i: number): Promise<IDataO
 	return [outcome.detail];
 }
 
-async function executeOne(this: IExecuteFunctions, resource: string, operation: string, i: number): Promise<IDataObject[]> {
+async function executeOne(
+	this: IExecuteFunctions,
+	resource: string,
+	operation: string,
+	i: number,
+): Promise<IDataObject[]> {
 	if (resource === 'verification') {
 		if (operation === 'request') return await requestVerification.call(this, i);
 		if (operation === 'get') {
@@ -535,12 +555,12 @@ async function executeOne(this: IExecuteFunctions, resource: string, operation: 
 		if (operation === 'wait') return await waitOperation.call(this, i);
 		if (operation === 'search') {
 			const searchBy = this.getNodeParameter('searchBy', i) as string;
-			const status = this.getNodeParameter('status', i, '') as string;
+			const filters = this.getNodeParameter('filters', i, {}) as IDataObject;
 			const qs: IDataObject = present({
 				...(searchBy === 'verificationId'
 					? { verification_id: assertUlid.call(this, this.getNodeParameter('verificationId', i) as string, i) }
 					: { title_contains: this.getNodeParameter('titleContains', i) }),
-				status,
+				status: filters.status,
 			});
 			const returnAll = this.getNodeParameter('returnAll', i) as boolean;
 			const limit = returnAll ? 0 : (this.getNodeParameter('limit', i) as number);
@@ -550,7 +570,8 @@ async function executeOne(this: IExecuteFunctions, resource: string, operation: 
 	if (resource === 'event' && operation === 'getAll') {
 		const returnAll = this.getNodeParameter('returnAll', i) as boolean;
 		const limit = returnAll ? 0 : (this.getNodeParameter('limit', i) as number);
-		const qs = { filter_status: this.getNodeParameter('filterStatus', i) as string };
+		const filters = this.getNodeParameter('filters', i, {}) as IDataObject;
+		const qs = { filter_status: filters.problemsOnly === true ? 'problems_only' : 'all' };
 		return await collect.call(this, '/api/v1/events', qs, returnAll, limit);
 	}
 	if (resource === 'connection' && operation === 'getAll') {
@@ -561,7 +582,11 @@ async function executeOne(this: IExecuteFunctions, resource: string, operation: 
 		const response = await reseekoRequest.call(this, { method: 'GET', path: '/api/v1/me', itemIndex: i });
 		return [response.body];
 	}
-	throw new NodeOperationError(this.getNode(), `The operation "${operation}" is not supported for resource "${resource}".`, {
-		itemIndex: i,
-	});
+	throw new NodeOperationError(
+		this.getNode(),
+		`The operation "${operation}" is not supported for resource "${resource}".`,
+		{
+			itemIndex: i,
+		},
+	);
 }

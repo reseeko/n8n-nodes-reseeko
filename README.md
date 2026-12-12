@@ -15,8 +15,8 @@ See it work: a two-minute film recorded on a clean n8n instance on 5 December 20
 | Verification | Request | `POST /api/v1/claims`. Submits one claim: payment received, refund sent or email sent, with the exact amount/currency or recipient/subject your previous step produced. Returns `verification_id`, `status`, `detail_url`, `http_status` (201 new, 202 stored but paused or over limit, 200 replay of an identical earlier claim) and `replayed`. Acceptance is not verification: this response has no gate. |
 | Verification | Get | `GET /api/v1/claims/{id}`. Returns the current detail including `gate`. Only `gate.state == "verified"` authorises treating the action as done. |
 | Verification | Wait for Verdict | Polls the detail until `gate.state` leaves `pending` or the wait budget (default 120 s, max 600 s) is spent. Reads are at least five seconds apart and follow the API's `retry_after_seconds` and `Retry-After`. A spent budget is **not** an error: the last detail is returned with `gate.state` still `pending`, plus `waited_seconds` and `polls`, so an IF node can branch on it. |
-| Verification | Search | `GET /api/v1/claims` by exact verification ID or by literal, case-insensitive words in the title, optionally filtered by status. Pages through the cursor when Return All is on. |
-| Event | Get Many | `GET /api/v1/events`. Resolved verification events, newest first; the same seven fields the trigger delivers. |
+| Verification | Search | `GET /api/v1/claims` by exact verification ID or by literal, case-insensitive words in the title, optionally narrowed with Filters → Status. Pages through the cursor when Return All is on. |
+| Event | Get Many | `GET /api/v1/events`. Resolved verification events, newest first; the same seven fields the trigger delivers. Filters → Problems Only keeps contradicted outcomes. |
 | Connection | Get Many | `GET /api/v1/connections`. The connected accounts (Stripe, Gmail) that can check actions. |
 | Workspace | Get | `GET /api/v1/me`. The authenticated workspace identity. |
 
@@ -50,7 +50,7 @@ Community nodes: in n8n go to Settings → Community Nodes → Install and enter
 ## Example: gate a refund
 
 1. Your Stripe (or any) step issues the refund and outputs `amount`, `currency`, `id`.
-2. **Reseeko → Verification → Request**: *Refund Sent*, title "Refund {{ $json.amount / 100 }} to {{ $json.customer }}", amount `{{ $json.amount }}`, currency `{{ $json.currency }}`, Stripe object ID `{{ $json.id }}`.
+2. **Reseeko → Verification → Request**: *Refund Sent*, title "Refund {{ $json.amount / 100 }} to {{ $json.customer }}", amount `{{ $json.amount }}`, currency `{{ $json.currency }}`, and under Additional Fields the Stripe object ID `{{ $json.id }}`.
 3. **Reseeko → Verification → Wait for Verdict** with `{{ $json.verification_id }}`.
 4. **IF** `{{ $json.gate.state === "verified" }}` → notify the customer. Otherwise → alert a human. Pending after the budget is a "not yet", not a success.
 
