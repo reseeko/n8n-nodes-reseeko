@@ -59,9 +59,5 @@
   },
   "peerDependencies": {
     "n8n-workflow": "*"
-  },
-  "overrides": {
-    "tmp": "^0.2.6",
-    "qs": "^6.16.1"
   }
 }
