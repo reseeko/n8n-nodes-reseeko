@@ -64,13 +64,6 @@ export class ReseekoTrigger implements INodeType {
 				required: true,
 				description: 'Problems only delivers contradicted outcomes; a later correction to verified is not included',
 			},
-			{
-				displayName:
-					'Reseeko only delivers to public HTTPS URLs on port 443. Make sure this n8n instance is reachable that way (WEBHOOK_URL) before activating.',
-				name: 'notice',
-				type: 'notice',
-				default: '',
-			},
 		],
 	};
 
